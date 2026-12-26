@@ -51,10 +51,11 @@ check "broken icon falls back to the default" 'valid "$c" && [ "$(bundle_id "$c"
 hook "$c" CLAUDE_PLUGIN_OPTION_ICON=/missing.png
 check "missing icon is reported" 'grep -q "not found: icon" "$c/install.log"'
 
-e="$tmp/readonly"; mkdir "$e"; chmod 500 "$e"; hook "$e"
-check "read-only data folder doesn't hang" '[ ! -e "$e/Softboiled.app" ]'
+e="$tmp/readonly"; mkdir "$e"; chmod 500 "$e"; hook "$e"; status=$?
+check "read-only data folder neither hangs nor fails" '[ $status -eq 0 ] && [ ! -e "$e/Softboiled.app" ]'
 
-d="$tmp/lock"; mkdir -p "$d/lock"; hook "$d"
-check "lock of a killed session doesn't block forever" 'valid "$d"'
+d="$tmp/lock"; mkdir -p "$d/lock"; touch -t 202001010000 "$d/lock"
+for _ in $(seq 12); do hook "$d" & done; wait
+check "old lock and 12 sessions at once still install one valid app" '[ "$(wc -l < "$d/softboiled.log")" -eq 12 ] && valid "$d"'
 
 exit $failed

@@ -8,7 +8,16 @@
 root=$(cd "$(dirname "$0")/.." && pwd)
 data=${CLAUDE_PLUGIN_DATA:-}
 if [ "$1" = --data ]; then data=$2; shift 2; fi
-[ -n "$data" ] || { echo "No data folder. Run this through the plugin." >&2; exit 1; }
+
+# Hooks stay silent and never fail, also when macOS itself prints a warning.
+[ "$1" != hook ] || exec >/dev/null 2>&1
+command=$1
+fail() {
+  echo "$1" >&2
+  [ "$command" = hook ] && exit 0
+  exit 1
+}
+[ -n "$data" ] || fail "No data folder. Run this through the plugin."
 
 source_app=$root/app/Softboiled
 app=$data/Softboiled.app
@@ -45,36 +54,36 @@ customise() {
 
 install_app() {
   new=$data/new.$$
+  rm -rf "$data"/new.*
   [ -z "$missing" ] || echo "Own file not found: $missing" >&2
-  rm -rf "$new"
   mkdir -p "$new" && cp -R "$source_app" "$new/Softboiled.app" || return 1
   if [ -n "$icon$sound" ] && ! customise "$new/Softboiled.app"; then
     echo "Could not use your own icon or sound, using the default." >&2
     rm -rf "$new/Softboiled.app" && cp -R "$source_app" "$new/Softboiled.app" || return 1
   fi
+  rm -f "$data/installed"
   rm -rf "$app" && mv "$new/Softboiled.app" "$app" && rm -rf "$new" || return 1
+  # Two installations at once would put one app into the other. The next event installs it again.
+  [ ! -e "$app/Softboiled.app" ] || { rm -rf "$app"; return 1; }
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" 2>/dev/null
   echo "$1" > "$data/installed"
 }
-
-# Hooks stay silent, also when macOS itself prints a warning.
-[ "$1" != hook ] || exec >/dev/null 2>&1
 
 # Commands don't get the plugin options, so they leave an installed app as it is.
 if [ "$1" = hook ] || [ ! -x "$app/Contents/MacOS/softboiled" ]; then
   stamp=$(wanted)
   if [ "$stamp" != "$(cat "$data/installed" 2>/dev/null)" ]; then
-    mkdir -p "$data" && [ -w "$data" ] || { echo "Can't write to $data" >&2; exit 1; }
+    mkdir -p "$data" && [ -w "$data" ] || fail "Can't write to $data"
     # Several sessions can finish at once. Only one of them installs, the others wait for it.
     tries=0
     until mkdir "$data/lock" 2>/dev/null; do
       tries=$((tries + 1))
-      # Left behind by a killed session.
-      [ "$tries" -ne 50 ] || rmdir "$data/lock" 2>/dev/null
-      [ "$tries" -lt 80 ] || break
+      # An old lock was left behind by a killed session. A fresh one belongs to a running installation.
+      find "$data/lock" -maxdepth 0 -mmin +1 -delete 2>/dev/null
+      [ "$tries" -lt 50 ] || break
       sleep 0.1
     done
-    if [ "$tries" -lt 80 ]; then
+    if [ "$tries" -lt 50 ]; then
       if [ "$stamp" != "$(cat "$data/installed" 2>/dev/null)" ]; then
         install_app "$stamp" 2>"$data/install.log"
       fi
@@ -83,4 +92,5 @@ if [ "$1" = hook ] || [ ! -x "$app/Contents/MacOS/softboiled" ]; then
   fi
 fi
 
+[ -x "$app/Contents/MacOS/softboiled" ] || fail "The app is not installed. Try again in a minute."
 exec "$app/Contents/MacOS/softboiled" "$@"

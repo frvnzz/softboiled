@@ -32,6 +32,8 @@ enum Detached {
         var pid: pid_t = 0
         guard posix_spawn(&pid, path, &actions, &attributes, &arguments, environ) == 0 else { return false }
 
+        // Without this, writing would block forever if the new process ends early.
+        try? pipe.fileHandleForReading.close()
         signal(SIGPIPE, SIG_IGN)
         try? pipe.fileHandleForWriting.write(contentsOf: input)
         try? pipe.fileHandleForWriting.close()

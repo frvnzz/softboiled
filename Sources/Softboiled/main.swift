@@ -7,7 +7,12 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 let delegate: AppDelegate
 
 // Never stay around, for example when nobody answers a permission prompt.
-DispatchQueue.global().asyncAfter(deadline: .now() + 60) { exit(1) }
+DispatchQueue.global().asyncAfter(deadline: .now() + 60) {
+    if arguments.first == "test" {
+        print("macOS is still waiting for an answer. Allow Softboiled in System Settings > Notifications and try again.")
+    }
+    exit(1)
+}
 
 switch arguments.first {
 case "hook":

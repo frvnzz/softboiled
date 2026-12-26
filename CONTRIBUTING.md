@@ -28,7 +28,7 @@ macOS never asks for permission for an app in a temporary folder, so allow notif
 | `plugin/` | What people install: manifest, hooks, commands, installer script and the built app. |
 | `plugin/scripts/softboiled.sh` | Copies the app into the plugin's data folder, applies a custom icon or sound and runs it. |
 
-Claude Code runs `softboiled.sh hook` and passes the event as JSON. The app decides, starts itself again as an independent process and returns, so Claude Code never waits. The second process shows the notification and quits. After a click, macOS starts it again.
+Claude Code runs `softboiled.sh hook` and passes the event as JSON. The app decides, starts itself again as an independent process and returns, so Claude Code doesn't wait for the notification. The second process shows the notification and quits. After a click, macOS starts it again.
 
 ## Rules for changes
 
