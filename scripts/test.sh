@@ -4,7 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-trap 'find "$tmp" -name "*.app" -maxdepth 3 -exec $lsregister -u {} \; 2>/dev/null; rm -rf "$tmp"' EXIT
+trap 'find "$tmp" -name "*.app" -maxdepth 3 -exec $lsregister -u {} \; 2>/dev/null; chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
 failed=0
 
 check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; failed=1; fi; }
@@ -47,6 +47,12 @@ check "custom icon and sound are signed" 'valid "$c" && [ -s "$c/Softboiled.app/
 check "custom icon gets its own bundle ID" '[[ "$(bundle_id "$c")" == io.github.frvnzz.softboiled.icon-* ]]'
 echo broken > "$tmp/broken.png"; hook "$c" CLAUDE_PLUGIN_OPTION_ICON="$tmp/broken.png"
 check "broken icon falls back to the default" 'valid "$c" && [ "$(bundle_id "$c")" = io.github.frvnzz.softboiled ]'
+
+hook "$c" CLAUDE_PLUGIN_OPTION_ICON=/missing.png
+check "missing icon is reported" 'grep -q "not found: icon" "$c/install.log"'
+
+e="$tmp/readonly"; mkdir "$e"; chmod 500 "$e"; hook "$e"
+check "read-only data folder doesn't hang" '[ ! -e "$e/Softboiled.app" ]'
 
 d="$tmp/lock"; mkdir -p "$d/lock"; hook "$d"
 check "lock of a killed session doesn't block forever" 'valid "$d"'

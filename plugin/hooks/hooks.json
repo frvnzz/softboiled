@@ -10,7 +10,7 @@
             "args": [
               "hook"
             ],
-            "async": true
+            "timeout": 15
           }
         ]
       }
@@ -24,7 +24,7 @@
             "args": [
               "hook"
             ],
-            "async": true
+            "timeout": 15
           }
         ]
       }
@@ -39,7 +39,7 @@
             "args": [
               "hook"
             ],
-            "async": true
+            "timeout": 15
           }
         ]
       }

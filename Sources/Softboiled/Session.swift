@@ -9,7 +9,7 @@ struct Session {
     static func current(environment: [String: String]) -> Session {
         var session = Session()
         session.app = environment["__CFBundleIdentifier"] ?? knownApps[environment["TERM_PROGRAM"] ?? ""] ?? ""
-        session.tty = parentTTY() ?? ""
+        session.tty = Detached.tty(environment) ?? parentTTY() ?? ""
         session.tmux = Tmux(environment: environment)
         return session
     }
@@ -82,7 +82,7 @@ func isDevice(_ tty: String) -> Bool {
 }
 
 /// Hooks have no terminal of their own, so take it from the Claude process above.
-private func parentTTY() -> String? {
+func parentTTY() -> String? {
     var pid = getppid()
     while pid > 1 {
         var info = kinfo_proc()

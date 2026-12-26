@@ -22,7 +22,7 @@ enum Terminal: String, CaseIterable {
         case .iTerm:
             source = "return tty of current session of current window"
         }
-        return run(source)?.stringValue?.replacingOccurrences(of: "/dev/", with: "")
+        return run(source, timeout: 3)?.stringValue?.replacingOccurrences(of: "/dev/", with: "")
     }
 
     func select(_ tty: String) -> Bool {
@@ -47,14 +47,15 @@ enum Terminal: String, CaseIterable {
                 return false
                 """
         case .iTerm:
+            // The window comes last. Selecting it changes the order of the windows, and w is only a position.
             source = """
                 repeat with w in windows
                     repeat with t in tabs of w
                         repeat with s in sessions of t
                             if tty of s is "/dev/\(tty)" then
-                                select w
-                                select t
                                 select s
+                                select t
+                                select w
                                 activate
                                 return true
                             end if
@@ -64,13 +65,19 @@ enum Terminal: String, CaseIterable {
                 return false
                 """
         }
-        return run(source)?.booleanValue ?? false
+        return run(source, timeout: 30)?.booleanValue ?? false
     }
 
-    private func run(_ source: String) -> NSAppleEventDescriptor? {
+    private func run(_ source: String, timeout: Int) -> NSAppleEventDescriptor? {
         guard isRunning else { return nil }
         var error: NSDictionary?
-        let script = NSAppleScript(source: "tell application id \"\(rawValue)\"\n\(source)\nend tell")
+        let script = NSAppleScript(source: """
+            with timeout of \(timeout) seconds
+            tell application id "\(rawValue)"
+            \(source)
+            end tell
+            end timeout
+            """)
         let result = script?.executeAndReturnError(&error)
         if let error { Log.write("\(self): \(error[NSAppleScript.errorMessage] ?? error)") }
         return error == nil ? result : nil

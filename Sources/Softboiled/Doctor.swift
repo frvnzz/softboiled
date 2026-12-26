@@ -48,13 +48,16 @@ enum Doctor {
         line("Terminal device", session.tty.isEmpty ? "none" : session.tty)
         if session.tmux != nil { line("tmux", "found") }
         let exact = session.tmux != nil || Terminal(rawValue: session.app) != nil
-        line("Click", exact ? "selects the tab" : "opens the app, not the exact tab")
+        line("Click", exact ? "selects the tab, if allowed in Privacy & Security > Automation" : "opens the app, not the exact tab")
         line("Started as", environment["CLAUDE_CODE_ENTRYPOINT"] ?? "outside of Claude Code")
 
         let twice = ["com.mitchellh.ghostty", "net.kovidgoyal.kitty", Terminal.iTerm.rawValue]
         if twice.contains(session.app) {
             print("note Claude Code sends its own notifications in this terminal. If you see two, run /config and turn off its notifications.")
         }
+
+        let problems = (try? String(contentsOf: Log.folder.appendingPathComponent("install.log"), encoding: .utf8)) ?? ""
+        for problem in problems.split(separator: "\n") { line("Installation", String(problem), fix: "Check the paths in /config.") }
 
         print("\nLast events:")
         let events = Log.recent(8)

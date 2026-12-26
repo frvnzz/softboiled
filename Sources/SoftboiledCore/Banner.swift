@@ -7,7 +7,7 @@ public enum Status: String, CaseIterable {
     case scheduled = "Finished for now, scheduled to continue"
     case waiting = "Waiting for you"
     case failed = "Stopped by an error"
-    case usageLimit = "Usage limit reached"
+    case limit = "Limit reached"
 }
 
 public struct Banner: Equatable {
@@ -39,7 +39,7 @@ public func decide(_ input: HookInput, options: Options, environment: [String: S
         status = .waiting
         body = input.message
     case "StopFailure":
-        status = input.error == "rate_limit" ? .usageLimit : .failed
+        status = input.error == "rate_limit" ? .limit : .failed
     default:
         // Claude resumes on its own once these finish, so the task is not done yet.
         if input.backgroundTaskTypes.contains(where: { $0 == "subagent" || $0 == "workflow" }) {

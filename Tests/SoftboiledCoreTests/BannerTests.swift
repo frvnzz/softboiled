@@ -26,7 +26,7 @@ final class BannerTests: XCTestCase {
             (#"{"hook_event_name":"Stop","session_crons":[{"id":"c"}]}"#, .scheduled),
             (#"{"hook_event_name":"Notification","notification_type":"permission_prompt"}"#, .waiting),
             (#"{"hook_event_name":"StopFailure","error":"server_error"}"#, .failed),
-            (#"{"hook_event_name":"StopFailure","error":"rate_limit"}"#, .usageLimit),
+            (#"{"hook_event_name":"StopFailure","error":"rate_limit"}"#, .limit),
         ]
         for (json, status) in cases {
             guard case .show(let banner) = run(json) else { XCTFail("no banner for \(json)"); continue }
