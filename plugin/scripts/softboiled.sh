@@ -1,0 +1,77 @@
+#!/bin/sh
+# Installs the app into the plugin's data folder if needed, then runs it.
+# Usage: softboiled.sh [--data FOLDER] hook|test|doctor
+#
+# The data folder stays the same when the plugin is updated, so macOS keeps the permissions of the app.
+
+[ "$(uname)" = Darwin ] || exit 0
+root=$(cd "$(dirname "$0")/.." && pwd)
+data=${CLAUDE_PLUGIN_DATA:-}
+if [ "$1" = --data ]; then data=$2; shift 2; fi
+[ -n "$data" ] || { echo "No data folder. Run this through the plugin." >&2; exit 1; }
+
+source_app=$root/app/Softboiled
+app=$data/Softboiled.app
+icon=${CLAUDE_PLUGIN_OPTION_ICON:-}
+sound=${CLAUDE_PLUGIN_OPTION_SOUND_FILE:-}
+[ -f "$icon" ] || icon=
+[ -f "$sound" ] || sound=
+
+sum() { cksum < "$1" | tr ' ' -; }
+
+wanted() {
+  sum "$source_app/Contents/MacOS/softboiled"
+  sum "$source_app/Contents/Info.plist"
+  [ -z "$icon" ] || echo "icon $(sum "$icon")"
+  [ -z "$sound" ] || echo "sound $(sum "$sound")"
+}
+
+# A changed app needs a new signature. An own icon also gets its own bundle ID, because macOS
+# caches icons by ID and would keep showing the old one.
+customise() {
+  if [ -n "$icon" ]; then
+    "$1/Contents/MacOS/softboiled" icon "$icon" "$1/Contents/Resources/AppIcon.icns" || return 1
+    plutil -replace CFBundleIdentifier -string "io.github.frvnzz.softboiled.icon-$(sum "$icon")" "$1/Contents/Info.plist" || return 1
+  fi
+  if [ -n "$sound" ]; then
+    afconvert -f caff -d LEI16 "$sound" "$1/Contents/Resources/custom.caf" || return 1
+  fi
+  codesign --force --sign - "$1"
+}
+
+install_app() {
+  new=$data/new
+  rm -rf "$new"
+  mkdir -p "$new" && cp -R "$source_app" "$new/Softboiled.app" || return 1
+  if [ -n "$icon$sound" ] && ! customise "$new/Softboiled.app"; then
+    echo "Could not use the custom icon or sound, using the default." >&2
+    rm -rf "$new/Softboiled.app" && cp -R "$source_app" "$new/Softboiled.app" || return 1
+  fi
+  rm -rf "$app" && mv "$new/Softboiled.app" "$app" && rm -rf "$new" || return 1
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+  echo "$1" > "$data/installed"
+}
+
+# Hooks stay silent, also when macOS itself prints a warning.
+[ "$1" != hook ] || exec >/dev/null 2>&1
+
+# Commands don't get the plugin options, so they leave an installed app as it is.
+if [ "$1" = hook ] || [ ! -x "$app/Contents/MacOS/softboiled" ]; then
+  stamp=$(wanted)
+  if [ "$stamp" != "$(cat "$data/installed" 2>/dev/null)" ]; then
+    mkdir -p "$data"
+    # Several sessions can finish at once. Only one of them installs, the others wait for it.
+    tries=0
+    until mkdir "$data/lock" 2>/dev/null; do
+      tries=$((tries + 1))
+      if [ "$tries" -gt 50 ]; then rm -rf "$data/lock"; tries=0; fi
+      sleep 0.1
+    done
+    if [ "$stamp" != "$(cat "$data/installed" 2>/dev/null)" ]; then
+      install_app "$stamp" 2>"$data/install.log"
+    fi
+    rmdir "$data/lock" 2>/dev/null
+  fi
+fi
+
+exec "$app/Contents/MacOS/softboiled" "$@"

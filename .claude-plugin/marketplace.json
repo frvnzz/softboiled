@@ -1,0 +1,20 @@
+{
+  "name": "softboiled",
+  "owner": {
+    "name": "frvnzz",
+    "url": "https://github.com/frvnzz"
+  },
+  "description": "Native macOS notifications for Claude Code.",
+  "plugins": [
+    {
+      "name": "softboiled",
+      "source": "./plugin",
+      "description": "Native macOS notifications for Claude Code. Get notified when a session is done, needs your input or stops with an error.",
+      "category": "productivity",
+      "tags": [
+        "notifications",
+        "macos"
+      ]
+    }
+  ]
+}
