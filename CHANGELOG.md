@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-27
 
 ### Added
 
@@ -12,3 +12,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Settings for sound, message preview, scripted runs, your own icon and your own sound.
 - `/softboiled:setup` and `/softboiled:doctor`.
 - English and German.
+
+[1.0.0]: https://github.com/frvnzz/softboiled/releases/tag/v1.0.0
