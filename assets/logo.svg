@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Softboiled</title>
+  <clipPath id="rounded"><rect width="512" height="512" rx="115"/></clipPath>
+  <g clip-path="url(#rounded)">
+    <path id="shell" d="M0 0 L512 0 L512 512 L0 512 Z" fill="#f4a3b5"/>
+    <path id="eye-left" d="M54 182 C54 123.458 101.458 76 160 76 C218.542 76 266 123.458 266 182 C266 240.542 218.542 288 160 288 C101.458 288 54 240.542 54 182 Z" fill="#fffdf5" stroke="#0f3b2d" stroke-width="20" stroke-miterlimit="10"/>
+    <path id="eye-right" d="M246 182 C246 123.458 293.458 76 352 76 C410.542 76 458 123.458 458 182 C458 240.542 410.542 288 352 288 C293.458 288 246 240.542 246 182 Z" fill="#fffdf5" stroke="#0f3b2d" stroke-width="20" stroke-miterlimit="10"/>
+    <path id="pupil-left" d="M128 180 C128 150.177 149.49 126 176 126 C202.51 126 224 150.177 224 180 C224 209.823 202.51 234 176 234 C149.49 234 128 209.823 128 180 Z" fill="#0f3b2d"/>
+    <path id="pupil-right" d="M276 180 C276 150.177 297.49 126 324 126 C350.51 126 372 150.177 372 180 C372 209.823 350.51 234 324 234 C297.49 234 276 209.823 276 180 Z" fill="#0f3b2d"/>
+    <path id="crack" d="M-20 326 L52 306 L120 380 L188 342 L256 398 L324 342 L392 380 L460 306 L532 326 L532 396 L460 376 L392 450 L324 412 L256 468 L188 412 L120 450 L52 376 L-20 396 Z" fill="#ffc629" stroke="#0f3b2d" stroke-width="20" stroke-linejoin="round"/>
+  </g>
+</svg>

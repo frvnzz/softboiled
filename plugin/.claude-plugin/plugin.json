@@ -1,0 +1,49 @@
+{
+  "name": "softboiled",
+  "displayName": "Softboiled",
+  "version": "1.0.0",
+  "description": "Native macOS notifications for Claude Code. Get notified when a session is done, needs your input or stops with an error.",
+  "author": { "name": "frvnzz", "url": "https://github.com/frvnzz" },
+  "homepage": "https://github.com/frvnzz/softboiled",
+  "repository": "https://github.com/frvnzz/softboiled",
+  "license": "MIT",
+  "keywords": ["notifications", "macos", "notification-center", "hooks", "terminal"],
+  "icon": "./.claude-plugin/icon.png",
+  "supportUrl": "https://github.com/frvnzz/softboiled/issues",
+  "userConfig": {
+    "sound": {
+      "type": "boolean",
+      "title": "Sound",
+      "description": "Play a sound with each notification.",
+      "default": false
+    },
+    "preview": {
+      "type": "boolean",
+      "title": "Message preview",
+      "description": "Show the first line of Claude's reply. Turn it off if others can see your screen.",
+      "default": true
+    },
+    "always_show": {
+      "type": "boolean",
+      "title": "Always notify",
+      "description": "Also notify when you are already looking at the session.",
+      "default": false
+    },
+    "scripted": {
+      "type": "boolean",
+      "title": "Scripted runs",
+      "description": "Also notify for claude -p and Agent SDK runs.",
+      "default": false
+    },
+    "icon": {
+      "type": "file",
+      "title": "Your own icon",
+      "description": "Path to a square image. macOS asks again whether to allow notifications after a change."
+    },
+    "sound_file": {
+      "type": "file",
+      "title": "Your own sound",
+      "description": "Path to a sound file under 30 seconds. Needs Sound to be on."
+    }
+  }
+}
