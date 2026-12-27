@@ -71,13 +71,14 @@ enum Terminal: String, CaseIterable {
     private func run(_ source: String, timeout: Int) -> NSAppleEventDescriptor? {
         guard isRunning else { return nil }
         var error: NSDictionary?
-        let script = NSAppleScript(source: """
-            with timeout of \(timeout) seconds
-            tell application id "\(rawValue)"
-            \(source)
-            end tell
-            end timeout
-            """)
+        let script = NSAppleScript(
+            source: """
+                with timeout of \(timeout) seconds
+                tell application id "\(rawValue)"
+                \(source)
+                end tell
+                end timeout
+                """)
         let result = script?.executeAndReturnError(&error)
         if let error { Log.write("\(self): \(error[NSAppleScript.errorMessage] ?? error)") }
         return error == nil ? result : nil

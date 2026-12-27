@@ -1,4 +1,5 @@
 import AppKit
+
 #if canImport(SoftboiledCore)
 import SoftboiledCore
 #endif
@@ -9,7 +10,8 @@ let delegate: AppDelegate
 // Never stay around, for example when nobody answers a permission prompt.
 DispatchQueue.global().asyncAfter(deadline: .now() + 60) {
     if arguments.first == "test" {
-        print("macOS is still waiting for an answer. Allow Softboiled in System Settings > Notifications and try again.")
+        print(
+            "macOS is still waiting for an answer. Allow Softboiled in System Settings > Notifications and try again.")
     }
     exit(1)
 }

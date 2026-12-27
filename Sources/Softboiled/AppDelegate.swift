@@ -1,5 +1,6 @@
 import AppKit
 import UserNotifications
+
 #if canImport(SoftboiledCore)
 import SoftboiledCore
 #endif
@@ -36,7 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                         self.post(banner, session, sound: sound, isRetry: true)
                     }
                 }
-                Log.write("not allowed to send notifications: \(error?.localizedDescription ?? "off in System Settings")")
+                Log.write(
+                    "not allowed to send notifications: \(error?.localizedDescription ?? "off in System Settings")")
                 self.finish("Notifications are off. Allow them in System Settings > Notifications > Softboiled.", 1)
                 return
             }
@@ -56,13 +58,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
         done([.banner, .list, .sound])
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
-                                withCompletionHandler done: @escaping () -> Void) {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler done: @escaping () -> Void
+    ) {
         let session = Session(userInfo: response.notification.request.content.userInfo)
         done()
         DispatchQueue.main.async { session.focus { self.quit() } }

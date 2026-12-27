@@ -36,28 +36,40 @@ enum Doctor {
             switch settings.alertStyle {
             case .banner: line("Banner style", "temporary")
             case .alert: line("Banner style", "persistent, banners stay until you close them")
-            default: line("Banner style", "none", fix: "System Settings > Notifications > Softboiled > choose a banner style.")
+            default:
+                line(
+                    "Banner style", "none", fix: "System Settings > Notifications > Softboiled > choose a banner style."
+                )
             }
         }
 
         let quarantined = getxattr(Bundle.main.bundlePath, "com.apple.quarantine", nil, 0, 0, 0) >= 0
-        line("Quarantine", quarantined ? "set" : "none",
-             fix: quarantined ? "macOS may block the app. Reinstall the plugin with claude plugin install." : nil)
+        line(
+            "Quarantine", quarantined ? "set" : "none",
+            fix: quarantined ? "macOS may block the app. Reinstall the plugin with claude plugin install." : nil)
 
         line("App", session.app.isEmpty ? "unknown" : session.app)
         line("Terminal device", session.tty.isEmpty ? "none" : session.tty)
         if session.tmux != nil { line("tmux", "found") }
         let exact = session.tmux != nil || Terminal(rawValue: session.app) != nil
-        line("Click", exact ? "selects the tab, if allowed in Privacy & Security > Automation" : "opens the app, not the exact tab")
+        line(
+            "Click",
+            exact
+                ? "selects the tab, if allowed in Privacy & Security > Automation" : "opens the app, not the exact tab")
         line("Started as", environment["CLAUDE_CODE_ENTRYPOINT"] ?? "outside of Claude Code")
 
         let twice = ["com.mitchellh.ghostty", "net.kovidgoyal.kitty", Terminal.iTerm.rawValue]
         if twice.contains(session.app) {
-            print("note Claude Code sends its own notifications in this terminal. If you see two, run /config and turn off its notifications.")
+            print(
+                "note Claude Code sends its own notifications in this terminal. If you see two, run /config and turn off its notifications."
+            )
         }
 
-        let problems = (try? String(contentsOf: Log.folder.appendingPathComponent("install.log"), encoding: .utf8)) ?? ""
-        for problem in problems.split(separator: "\n") { line("Installation", String(problem), fix: "Check the paths in /config.") }
+        let problems =
+            (try? String(contentsOf: Log.folder.appendingPathComponent("install.log"), encoding: .utf8)) ?? ""
+        for problem in problems.split(separator: "\n") {
+            line("Installation", String(problem), fix: "Check the paths in /config.")
+        }
 
         print("\nLast events:")
         let events = Log.recent(8)

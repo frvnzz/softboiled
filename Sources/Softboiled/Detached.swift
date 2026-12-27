@@ -28,7 +28,7 @@ enum Detached {
 
         setenv(ttyKey, parentTTY() ?? "", 1)
         var arguments = [strdup(path), strdup("hook"), nil]
-        defer { arguments.forEach { free($0) } }
+        defer { for argument in arguments { free(argument) } }
         var pid: pid_t = 0
         guard posix_spawn(&pid, path, &actions, &attributes, &arguments, environ) == 0 else { return false }
 

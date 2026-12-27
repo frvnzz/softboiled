@@ -28,14 +28,14 @@ You need macOS 13 or later, on Apple silicon or Intel, and Claude Code 2.1.275 o
 
 ## When do you get a notification?
 
-| Notification | When |
-| --- | --- |
-| Finished | Claude is done. |
+| Notification                            | When                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| Finished                                | Claude is done.                                                            |
 | Finished, background task still running | Claude is done, but a command it started still runs, such as a dev server. |
-| Finished for now, scheduled to continue | Claude continues later by itself, for example with `/loop`. |
-| Waiting for you | Claude needs a permission or an answer. |
-| Stopped by an error | The API returned an error. |
-| Limit reached | You hit the usage limit of your plan or a rate limit of the API. |
+| Finished for now, scheduled to continue | Claude continues later by itself, for example with `/loop`.                |
+| Waiting for you                         | Claude needs a permission or an answer.                                    |
+| Stopped by an error                     | The API returned an error.                                                 |
+| Limit reached                           | You hit the usage limit of your plan or a rate limit of the API.           |
 
 You get none while subagents or workflows are still running, because Claude continues by itself after them. You also get none if you are already looking at the session, for scripted runs (`claude -p`) and for the Claude desktop app, which has its own notifications.
 
@@ -62,14 +62,14 @@ Over SSH, Claude Code runs on the other machine, so Softboiled can't notify you.
 
 Open `/config` in Claude Code and look for Softboiled, or run `/plugin configure softboiled`.
 
-| Setting | Default | What it does |
-| --- | --- | --- |
-| Sound | off | Plays a sound with each notification. |
-| Message preview | on | Shows the first line of Claude's reply. Turn it off if others can see your screen. |
-| Always notify | off | Also notifies when you are already looking at the session. |
-| Scripted runs | off | Also notifies for `claude -p` and the Agent SDK. |
-| Your own icon | none | Path to an image. |
-| Your own sound | none | Path to a sound file. Sound has to be on. |
+| Setting         | Default | What it does                                                                       |
+| --------------- | ------- | ---------------------------------------------------------------------------------- |
+| Sound           | off     | Plays a sound with each notification.                                              |
+| Message preview | on      | Shows the first line of Claude's reply. Turn it off if others can see your screen. |
+| Always notify   | off     | Also notifies when you are already looking at the session.                         |
+| Scripted runs   | off     | Also notifies for `claude -p` and the Agent SDK.                                   |
+| Your own icon   | none    | Path to an image.                                                                  |
+| Your own sound  | none    | Path to a sound file. Sound has to be on.                                          |
 
 How long a notification stays on screen is a macOS setting: System Settings > Notifications > Softboiled.
 
