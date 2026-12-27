@@ -6,6 +6,20 @@ on:
 permissions:
   contents: read
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts and text files
+        run: scripts/lint.sh shell text
+  lint-swift:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift
+        run: scripts/lint.sh swift
   test:
     strategy:
       fail-fast: false

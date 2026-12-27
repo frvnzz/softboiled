@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import SoftboiledCore
 
 final class BannerTests: XCTestCase {
@@ -29,7 +30,10 @@ final class BannerTests: XCTestCase {
             (#"{"hook_event_name":"StopFailure","error":"rate_limit"}"#, .limit),
         ]
         for (json, status) in cases {
-            guard case .show(let banner) = run(json) else { XCTFail("no banner for \(json)"); continue }
+            guard case .show(let banner) = run(json) else {
+                XCTFail("no banner for \(json)")
+                continue
+            }
             XCTAssertEqual(banner.status, status, json)
         }
     }
@@ -45,7 +49,10 @@ final class BannerTests: XCTestCase {
         assertSkipped(stop, ["CLAUDE_CODE_ENTRYPOINT": "claude-desktop-3p"])
         assertSkipped(stop, ["CLAUDE_CODE_ENTRYPOINT": "sdk-cli"])
         for allowed in ["cli", "claude-vscode", "", "something-new"] {
-            guard case .show = run(stop, ["CLAUDE_CODE_ENTRYPOINT": allowed]) else { XCTFail(allowed); continue }
+            guard case .show = run(stop, ["CLAUDE_CODE_ENTRYPOINT": allowed]) else {
+                XCTFail(allowed)
+                continue
+            }
         }
         guard case .show = run(stop, ["CLAUDE_CODE_ENTRYPOINT": "sdk-cli", "CLAUDE_PLUGIN_OPTION_SCRIPTED": "true"])
         else { return XCTFail("scripted runs should show when enabled") }
@@ -65,8 +72,13 @@ final class BannerTests: XCTestCase {
     }
 
     func testMalformedInputStillGivesABanner() throws {
-        for json in ["", "not json", "[]", "null", #"{"background_tasks":"x","session_crons":5,"last_assistant_message":null}"#] {
-            guard case .show(let banner) = run(json) else { XCTFail(json); continue }
+        for json in [
+            "", "not json", "[]", "null", #"{"background_tasks":"x","session_crons":5,"last_assistant_message":null}"#,
+        ] {
+            guard case .show(let banner) = run(json) else {
+                XCTFail(json)
+                continue
+            }
             XCTAssertEqual(banner.status, .finished)
             XCTAssertFalse(banner.id.isEmpty)
         }
@@ -74,7 +86,8 @@ final class BannerTests: XCTestCase {
 
     func testPreview() {
         let cases = [
-            "## **Done:** see [the docs](https://x.y/z), fixes #12 in C# and a*b\nmore": "Done: see the docs, fixes #12 in C# and a*b",
+            "## **Done:** see [the docs](https://x.y/z), fixes #12 in C# and a*b\nmore":
+                "Done: see the docs, fixes #12 in C# and a*b",
             "```bash\nnpm test\n```\n---\nAll tests pass.": "All tests pass.",
             "```bash\nnpm test\n```": "npm test",
             "```\nnever closed": "never closed",

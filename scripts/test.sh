@@ -1,7 +1,9 @@
 #!/bin/bash
 # Checks the built plugin: installer, custom icon and sound, signature and texts. Shows no notifications.
+# check() evaluates its second argument, which shellcheck can't follow.
+# shellcheck disable=SC2016,SC2034,SC2329
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 tmp=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 trap 'find "$tmp" -name "*.app" -maxdepth 3 -exec $lsregister -u {} \; 2>/dev/null; chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT

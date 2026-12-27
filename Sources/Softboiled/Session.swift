@@ -52,8 +52,8 @@ struct Session {
     /// True only if the tab is certainly in front and the user is at the Mac. If unsure, a banner is better.
     var isInView: Bool {
         guard let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
-              let terminal = terminals.first(where: { $0.rawValue == front }),
-              secondsSinceLastInput < 30, tmux?.isPaneVisible ?? true
+            let terminal = terminals.first(where: { $0.rawValue == front }),
+            secondsSinceLastInput < 30, tmux?.isPaneVisible ?? true
         else { return false }
         let tty = visibleTTY
         return isDevice(tty) && terminal.selectedTTY == tty

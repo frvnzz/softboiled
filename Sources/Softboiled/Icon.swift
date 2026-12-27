@@ -12,12 +12,16 @@ func makeIcon(from source: String, to destination: String) -> Bool {
 
     let sizes = [16, 32, 64, 128, 256, 512]
     let url = URL(fileURLWithPath: destination) as CFURL
-    guard let icon = CGImageDestinationCreateWithURL(url, "com.apple.icns" as CFString, sizes.count, nil) else { return false }
+    guard let icon = CGImageDestinationCreateWithURL(url, "com.apple.icns" as CFString, sizes.count, nil) else {
+        return false
+    }
     for size in sizes {
-        guard let bitmap = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4,
-            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-            let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return false }
+        guard
+            let bitmap = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+            let context = NSGraphicsContext(bitmapImageRep: bitmap)
+        else { return false }
         NSGraphicsContext.current = context
         context.imageInterpolation = .high
         // Apple's icon grid: an 824 px rounded square on a 1024 px canvas. macOS before 26 doesn't round icons itself.

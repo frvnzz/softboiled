@@ -7,9 +7,12 @@ You need the Xcode Command Line Tools (`xcode-select --install`). `swift test` n
 ```
 swift test
 scripts/test.sh
+scripts/lint.sh
 scripts/build.sh
 claude --plugin-dir ./plugin
 ```
+
+`scripts/lint.sh --fix` corrects the formatting. It uses the formatter that comes with Swift 6, [ShellCheck](https://www.shellcheck.net) (`brew install shellcheck`) and Prettier, which needs Node.js. You can check one part at a time, for example `scripts/lint.sh swift`.
 
 `scripts/build.sh` puts the universal app into `plugin/app/Softboiled` and signs it ad hoc. To imitate a click on a notification, run the installed app with `focus`, the bundle ID and the terminal device:
 

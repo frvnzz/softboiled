@@ -19,7 +19,8 @@ struct Tmux {
 
     init?(userInfo: [AnyHashable: Any]) {
         guard let executable = userInfo["tmux"] as? String, let socket = userInfo["tmuxSocket"] as? String,
-              let pane = userInfo["tmuxPane"] as? String else { return nil }
+            let pane = userInfo["tmuxPane"] as? String
+        else { return nil }
         (self.executable, self.socket, self.pane) = (executable, socket, pane)
     }
 

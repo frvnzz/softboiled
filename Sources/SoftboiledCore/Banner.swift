@@ -54,11 +54,12 @@ public func decide(_ input: HookInput, options: Options, environment: [String: S
 
     // The folder the session started in. The current one changes when Claude uses cd.
     let folder = [environment["CLAUDE_PROJECT_DIR"] ?? "", input.cwd].first { !$0.isEmpty } ?? "Claude"
-    return .show(Banner(
-        title: URL(fileURLWithPath: folder).lastPathComponent,
-        status: status,
-        body: options.preview ? body : "",
-        id: input.sessionID.isEmpty ? UUID().uuidString : input.sessionID))
+    return .show(
+        Banner(
+            title: URL(fileURLWithPath: folder).lastPathComponent,
+            status: status,
+            body: options.preview ? body : "",
+            id: input.sessionID.isEmpty ? UUID().uuidString : input.sessionID))
 }
 
 /// The first line with words in it, without Markdown. Code blocks only count if there is nothing else.

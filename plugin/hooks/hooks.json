@@ -7,9 +7,7 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/scripts/softboiled.sh",
-            "args": [
-              "hook"
-            ],
+            "args": ["hook"],
             "timeout": 15
           }
         ]
@@ -21,9 +19,7 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/scripts/softboiled.sh",
-            "args": [
-              "hook"
-            ],
+            "args": ["hook"],
             "timeout": 15
           }
         ]
@@ -36,9 +32,7 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/scripts/softboiled.sh",
-            "args": [
-              "hook"
-            ],
+            "args": ["hook"],
             "timeout": 15
           }
         ]

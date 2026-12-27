@@ -23,8 +23,8 @@ source_app=$root/app/Softboiled
 app=$data/Softboiled.app
 icon=${CLAUDE_PLUGIN_OPTION_ICON:-}
 sound=${CLAUDE_PLUGIN_OPTION_SOUND_FILE:-}
-case $icon in "~/"*) icon=$HOME/${icon#"~/"} ;; esac
-case $sound in "~/"*) sound=$HOME/${sound#"~/"} ;; esac
+case $icon in \~/*) icon=$HOME/${icon#\~/} ;; esac
+case $sound in \~/*) sound=$HOME/${sound#\~/} ;; esac
 missing=
 [ -z "$icon" ] || [ -f "$icon" ] || { icon=; missing="icon"; }
 [ -z "$sound" ] || [ -f "$sound" ] || { sound=; missing="$missing sound"; }
